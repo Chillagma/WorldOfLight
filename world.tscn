@@ -1,0 +1,365 @@
+[gd_scene format=3 uid="uid://c8oqxmm2w2wvv"]
+
+[ext_resource type="Script" uid="uid://birvuixustgun" path="res://world.gd" id="1_6tkge"]
+[ext_resource type="PackedScene" uid="uid://c1j7an8woikyd" path="res://environment.tscn" id="1_iktak"]
+[ext_resource type="Texture2D" uid="uid://8ka2ui7sq36p" path="res://addons/kenney_particle_pack/circle_05.png" id="3_ehmxv"]
+[ext_resource type="Texture2D" uid="uid://cgw1t125xqmrn" path="res://Dimension Engine(cept and Vision).png" id="4_036b0"]
+[ext_resource type="Shader" uid="uid://cyeai7vpkddqp" path="res://environment.gdshader" id="4_aqk2v"]
+[ext_resource type="Script" uid="uid://dqfuoq4e5i7wd" path="res://wall_generator.gd" id="5_wallgen"]
+[ext_resource type="Texture2D" uid="uid://cddtkk6aeva1c" path="res://menuscreen.png" id="7_menu_bg"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_u5pdl"]
+sky_top_color = Color(0.04, 0.12, 0.45, 1)
+sky_horizon_color = Color(0.85, 0.5, 0.15, 1)
+sky_energy_multiplier = 1.8
+sky_curve = 0.15
+ground_bottom_color = Color(0.04, 0.06, 0.03, 1)
+ground_horizon_color = Color(0.15, 0.3, 0.1, 1)
+
+[sub_resource type="Sky" id="Sky_w2qqb"]
+sky_material = SubResource("ProceduralSkyMaterial_u5pdl")
+
+[sub_resource type="Environment" id="Environment_6knbf"]
+background_mode = 2
+background_color = Color(0.05, 0.05, 0.08, 1)
+background_energy_multiplier = 3.8
+background_camera_feed_id = 10
+sky = SubResource("Sky_w2qqb")
+sky_custom_fov = 172.2
+sky_rotation = Vector3(-6.2831855, 0, 0)
+tonemap_mode = 3
+tonemap_exposure = 0.28
+ssr_enabled = true
+ssr_max_steps = 256
+ssr_fade_in = 0.0
+ssr_fade_out = 2.0
+ssr_depth_tolerance = 42.21
+ssao_enabled = true
+ssao_radius = 6.04
+ssil_enabled = true
+sdfgi_enabled = true
+glow_enabled = true
+glow_levels/0 = 0.0
+glow_levels/1 = 0.1
+glow_levels/2 = 0.3
+glow_levels/3 = 0.6
+glow_levels/4 = 1.0
+glow_strength = 0.6
+glow_bloom = 0.5
+glow_hdr_scale = 2.0
+adjustment_enabled = true
+adjustment_brightness = 1.1
+adjustment_contrast = 1.55
+adjustment_saturation = 1.25
+volumetric_fog_enabled = false
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_aqk2v"]
+exposure_multiplier = 3.15
+dof_blur_far_enabled = true
+dof_blur_far_distance = 8192.0
+dof_blur_far_transition = 8192.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 25.16
+dof_blur_near_transition = 8192.0
+dof_blur_amount = 1.0
+auto_exposure_min_sensitivity = 1600.0
+auto_exposure_max_sensitivity = 64000.0
+
+[sub_resource type="StyleBoxFlat" id="Style_panel_bg"]
+bg_color = Color(0.1, 0.1, 0.13, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_normal"]
+bg_color = Color(0.2, 0.2, 0.3, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.4, 0.6, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_pressed"]
+bg_color = Color(0.15, 0.15, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.3, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_hover"]
+bg_color = Color(0.3, 0.3, 0.45, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.6, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ujyws"]
+bg_color = Color(1, 0.117647, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmecq"]
+bg_color = Color(0.00392157, 1, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_hp_bg"]
+bg_color = Color(0.05, 0.05, 0.06, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.15, 0.15, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_hp_fill"]
+bg_color = Color(1, 0.1, 0.1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_prox_bg"]
+bg_color = Color(0.05, 0.05, 0.06, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.5, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_prox_fill"]
+bg_color = Color(0.3, 0.6, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dwbse"]
+albedo_texture = ExtResource("4_036b0")
+
+[sub_resource type="QuadMesh" id="QuadMesh_pkg7o"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dwbse"]
+shader = ExtResource("4_aqk2v")
+
+[node name="World" type="Node" unique_id=1701106726]
+script = ExtResource("1_6tkge")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1804390245]
+transform = Transform3D(-0.8660253, -0.4330129, 0.2500001, 0, 0.49999994, 0.86602545, -0.50000024, 0.74999994, -0.43301257, 6.411602, 14.033764, -2.4274063)
+light_energy = 3.0
+shadow_enabled = true
+shadow_blur = 0.2
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=847692335]
+environment = SubResource("Environment_6knbf")
+camera_attributes = SubResource("CameraAttributesPractical_aqk2v")
+
+[node name="Environment" parent="." unique_id=921251784 instance=ExtResource("1_iktak")]
+transform = Transform3D(1.2065037, 0, 0, 0, 1.0490957, 0, 0, 0, 1, 2.9530811, -0.82816887, -1.8008194)
+
+[node name="Node3D" type="Node3D" parent="Environment" unique_id=2133312381]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0.48607886, 0)
+
+[node name="WallGenerator" type="Node" parent="." unique_id=971110761]
+script = ExtResource("5_wallgen")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1219139010]
+
+[node name="MainMenu" type="PanelContainer" parent="CanvasLayer" unique_id=155877316]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_panel_bg")
+
+[node name="FullBG" type="TextureRect" parent="CanvasLayer/MainMenu" unique_id=2055343839]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_menu_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/MainMenu" unique_id=1725450350]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="CanvasLayer/MainMenu/CenterContainer" unique_id=92441196]
+custom_minimum_size = Vector2(400, 360)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_panel_bg")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/MainMenu/CenterContainer/Panel" unique_id=1230988976]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="SpacerTop" type="Control" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=1545458008]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=1953756090]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "WORLD OF LIGHT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpacerMid" type="Control" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=1040059111]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="SingleButton" type="Button" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 45)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.6, 0.65, 0.8, 1)
+theme_override_colors/font_hover_color = Color(0.8, 0.85, 1, 1)
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+text = "SINGLE PLAYER"
+
+[node name="HostButton" type="Button" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=576241082]
+custom_minimum_size = Vector2(200, 45)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.6, 0.65, 0.8, 1)
+theme_override_colors/font_hover_color = Color(0.8, 0.85, 1, 1)
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+text = "HOST GAME"
+
+[node name="JoinButton" type="Button" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=239506803]
+custom_minimum_size = Vector2(200, 45)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.6, 0.65, 0.8, 1)
+theme_override_colors/font_hover_color = Color(0.8, 0.85, 1, 1)
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+text = "JOIN GAME"
+
+[node name="SpacerBottom" type="Control" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=482114566]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="HUD" type="Control" parent="CanvasLayer" unique_id=1268635644]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/HUD" unique_id=1676919858]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.03, 0.03)
+pivot_offset = Vector2(576, 324)
+texture = ExtResource("3_ehmxv")
+stretch_mode = 5
+
+[node name="ProximityLabel" type="Label" parent="CanvasLayer/HUD" unique_id=850401973]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.3, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "Proximity: 0%"
+
+[node name="HealthBar" type="ProgressBar" parent="CanvasLayer/HUD" unique_id=1507377804]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 212.0
+offset_bottom = 30.0
+theme_override_styles/background = SubResource("Style_hp_bg")
+theme_override_styles/fill = SubResource("Style_hp_fill")
+max_value = 10.0
+value = 10.0
+show_percentage = false
+
+[node name="ProximityBar" type="ProgressBar" parent="CanvasLayer/HUD"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -72.0
+offset_right = 212.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("Style_prox_bg")
+theme_override_styles/fill = SubResource("Style_prox_fill")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=395484197]
+_spawnable_scenes = PackedStringArray("uid://xcjrjq5cbn7y")
+spawn_path = NodePath("..")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=813032999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9588263, 0.5158806, 0.8767829)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Camera3D" unique_id=1372309873]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 5.207535, 0)
+material_override = SubResource("StandardMaterial3D_dwbse")
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_pkg7o")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("ShaderMaterial_dwbse")
+
+[node name="KaleidoscopeLayer" type="CanvasLayer" parent="." unique_id=1671851055]
+layer = -1
+visible = false
+
+[node name="KaleidoscopeRect" type="ColorRect" parent="KaleidoscopeLayer" unique_id=312442972]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[connection signal="pressed" from="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer/SingleButton" to="." method="_on_single_player_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer/HostButton" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer/JoinButton" to="." method="_on_join_button_pressed"]
+[connection signal="spawned" from="MultiplayerSpawner" to="." method="_on_multiplayer_spawner_spawned"]
