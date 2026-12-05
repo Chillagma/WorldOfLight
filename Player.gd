@@ -37,9 +37,10 @@ func _ready():
 	# Make pistol mirror-like
 	for child in $Camera3D/Pistol.find_children("*", "MeshInstance3D"):
 		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.55, 0.55, 0.6)
-		mat.metallic = 1.0
-		mat.roughness = 0.0
+		mat.albedo_color = Color(0, 0, 0)
+		mat.metallic = 0.0
+		mat.roughness = 1.0
+		mat.specular = 0.0
 		child.material_override = mat
 	
 
