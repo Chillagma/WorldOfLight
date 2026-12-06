@@ -394,6 +394,58 @@ func freeze_wall_at_pos(hit_pos: Vector3) -> bool:
 		if too_close:
 			return false
 
+		nearest_sw.frozen = true
+		nearest_sw.mesh.visible = false
+
+		var frozen = StaticBody3D.new()
+		frozen.name = "FrozenWall"
+		frozen.position = pos
+		frozen.collision_layer = 1
+
+		var fm = MeshInstance3D.new()
+		fm.mesh = create_wall_mesh()
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.8, 0.9, 1.0)
+		mat.metallic = 1.0
+		mat.roughness = 0.0
+		mat.emission_enabled = true
+		mat.emission = Color(0.05, 0.2, 0.6)
+		mat.emission_energy_multiplier = 1.5
+		fm.material_override = mat
+		frozen.add_child(fm)
+
+		var shape = CollisionShape3D.new()
+		var box = BoxShape3D.new()
+		box.size = Vector3(TILE_SIZE, WALL_HEIGHT, TILE_SIZE)
+		shape.shape = box
+		frozen.add_child(shape)
+
+		add_child(frozen)
+		frozen_walls.append({node = frozen, grid_col = col, grid_row = row})
+		return true
+
+	for fw in frozen_walls:
+		if fw.node.position.distance_to(hit_pos) < TILE_SIZE * 5.0:
+			var col = fw.grid_col
+			var row = fw.grid_row
+			fw.node.queue_free()
+			frozen_walls.erase(fw)
+
+			for sw in spin_walls:
+				if sw.grid_col == col and sw.grid_row == row and sw.has("frozen") and sw.frozen:
+					sw.frozen = false
+					sw.mesh.visible = true
+					return true
+
+	for sw in spin_walls:
+		if sw.has("frozen") and sw.frozen:
+			if sw.mesh.position.distance_to(hit_pos) < TILE_SIZE * 5.0:
+				sw.frozen = false
+				sw.mesh.visible = true
+				return true
+
+	return false
+
 var _original_materials = {}
 var _original_meshes = {}
 var hidden_walls = {}
@@ -500,55 +552,3 @@ func _show_all_hidden_walls():
 	for dw in hidden_walls.values():
 		dw.visible = true
 	hidden_walls.clear()
-
-		nearest_sw.frozen = true
-		nearest_sw.mesh.visible = false
-
-		var frozen = StaticBody3D.new()
-		frozen.name = "FrozenWall"
-		frozen.position = pos
-		frozen.collision_layer = 1
-
-		var fm = MeshInstance3D.new()
-		fm.mesh = create_wall_mesh()
-		var mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.8, 0.9, 1.0)
-		mat.metallic = 1.0
-		mat.roughness = 0.0
-		mat.emission_enabled = true
-		mat.emission = Color(0.05, 0.2, 0.6)
-		mat.emission_energy_multiplier = 1.5
-		fm.material_override = mat
-		frozen.add_child(fm)
-
-		var shape = CollisionShape3D.new()
-		var box = BoxShape3D.new()
-		box.size = Vector3(TILE_SIZE, WALL_HEIGHT, TILE_SIZE)
-		shape.shape = box
-		frozen.add_child(shape)
-
-		add_child(frozen)
-		frozen_walls.append({node = frozen, grid_col = col, grid_row = row})
-		return true
-
-	for fw in frozen_walls:
-		if fw.node.position.distance_to(hit_pos) < TILE_SIZE * 5.0:
-			var col = fw.grid_col
-			var row = fw.grid_row
-			fw.node.queue_free()
-			frozen_walls.erase(fw)
-
-			for sw in spin_walls:
-				if sw.grid_col == col and sw.grid_row == row and sw.has("frozen") and sw.frozen:
-					sw.frozen = false
-					sw.mesh.visible = true
-					return true
-
-	for sw in spin_walls:
-		if sw.has("frozen") and sw.frozen:
-			if sw.mesh.position.distance_to(hit_pos) < TILE_SIZE * 5.0:
-				sw.frozen = false
-				sw.mesh.visible = true
-				return true
-
-	return false
