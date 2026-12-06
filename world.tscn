@@ -1,18 +1,17 @@
 [gd_scene format=3 uid="uid://c8oqxmm2w2wvv"]
 
-[ext_resource type="Script" uid="uid://birvuixustgun" path="res://world.gd" id="1_6tkge"]
 [ext_resource type="PackedScene" uid="uid://c1j7an8woikyd" path="res://environment.tscn" id="1_iktak"]
 [ext_resource type="Texture2D" uid="uid://8ka2ui7sq36p" path="res://addons/kenney_particle_pack/circle_05.png" id="3_ehmxv"]
 [ext_resource type="Texture2D" uid="uid://cgw1t125xqmrn" path="res://Dimension Engine(cept and Vision).png" id="4_036b0"]
 [ext_resource type="Shader" uid="uid://cyeai7vpkddqp" path="res://environment.gdshader" id="4_aqk2v"]
 [ext_resource type="Script" uid="uid://dqfuoq4e5i7wd" path="res://wall_generator.gd" id="5_wallgen"]
 [ext_resource type="Texture2D" uid="uid://cddtkk6aeva1c" path="res://menuscreen.png" id="7_menu_bg"]
+[ext_resource type="Script" uid="uid://c8oqxmm2w2wv2" path="res://main.gd" id="1_pkg7o"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_u5pdl"]
 sky_top_color = Color(0.04, 0.12, 0.45, 1)
 sky_horizon_color = Color(0.85, 0.5, 0.15, 1)
 sky_energy_multiplier = 1.8
-sky_curve = 0.15
 ground_bottom_color = Color(0.04, 0.06, 0.03, 1)
 ground_horizon_color = Color(0.15, 0.3, 0.1, 1)
 
@@ -32,26 +31,22 @@ tonemap_exposure = 0.28
 ssr_enabled = true
 ssr_max_steps = 256
 ssr_fade_in = 0.0
-ssr_fade_out = 2.0
 ssr_depth_tolerance = 42.21
 ssao_enabled = true
 ssao_radius = 6.04
 ssil_enabled = true
 sdfgi_enabled = true
 glow_enabled = true
-glow_levels/0 = 0.0
 glow_levels/1 = 0.1
 glow_levels/2 = 0.3
 glow_levels/3 = 0.6
 glow_levels/4 = 1.0
 glow_strength = 0.6
 glow_bloom = 0.5
-glow_hdr_scale = 2.0
 adjustment_enabled = true
 adjustment_brightness = 1.1
 adjustment_contrast = 1.55
 adjustment_saturation = 1.25
-volumetric_fog_enabled = false
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_aqk2v"]
 exposure_multiplier = 3.15
@@ -108,12 +103,6 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ujyws"]
-bg_color = Color(1, 0.117647, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmecq"]
-bg_color = Color(0.00392157, 1, 0, 1)
-
 [sub_resource type="StyleBoxFlat" id="Style_hp_bg"]
 bg_color = Color(0.05, 0.05, 0.06, 0.85)
 border_width_left = 1
@@ -161,7 +150,7 @@ albedo_texture = ExtResource("4_036b0")
 shader = ExtResource("4_aqk2v")
 
 [node name="World" type="Node" unique_id=1701106726]
-script = ExtResource("1_6tkge")
+script = ExtResource("1_pkg7o")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1804390245]
 transform = Transform3D(-0.8660253, -0.4330129, 0.2500001, 0, 0.49999994, 0.86602545, -0.50000024, 0.74999994, -0.43301257, 6.411602, 14.033764, -2.4274063)
@@ -229,7 +218,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="SingleButton" type="Button" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer"]
+[node name="SingleButton" type="Button" parent="CanvasLayer/MainMenu/CenterContainer/Panel/VBoxContainer" unique_id=823755482]
 custom_minimum_size = Vector2(200, 45)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -315,7 +304,7 @@ max_value = 10.0
 value = 10.0
 show_percentage = false
 
-[node name="ProximityBar" type="ProgressBar" parent="CanvasLayer/HUD"]
+[node name="ProximityBar" type="ProgressBar" parent="CanvasLayer/HUD" unique_id=68520571]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -328,8 +317,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/background = SubResource("Style_prox_bg")
 theme_override_styles/fill = SubResource("Style_prox_fill")
-max_value = 100.0
-value = 0.0
 show_percentage = false
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=395484197]
