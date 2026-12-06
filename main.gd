@@ -23,6 +23,12 @@ const SpiralDeformerScript = preload("res://spiral_deformer.gd")
 const PORT = 9999
 var enet_peer = ENetMultiplayerPeer.new()
 
+# Camera-relative spiral variables
+var _spiral_phase := 0.0
+var _spiral_last_camera_position := Vector3.ZERO
+var _spiral_camera_initialized := false
+const SPIRAL_PHASE_PER_METER := 0.08
+
 func _ready():
 	if wall_gen and wall_gen.has_method("generate"):
 		wall_gen.generate()

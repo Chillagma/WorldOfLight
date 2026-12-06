@@ -392,7 +392,7 @@ func freeze_wall_at_pos(hit_pos: Vector3) -> bool:
 					break
 
 		if too_close:
-	return false
+			return false
 
 var _original_materials = {}
 var _original_meshes = {}
