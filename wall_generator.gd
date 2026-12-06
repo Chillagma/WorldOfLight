@@ -7,6 +7,7 @@ const POS_LERP = 16.0
 
 var wall_material: ShaderMaterial
 var spin_material: ShaderMaterial
+var spiral_material: ShaderMaterial
 var player_pos = Vector2.ZERO
 var rot_scale = 0.05
 var spin_walls = []
