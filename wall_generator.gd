@@ -43,6 +43,8 @@ func generate():
 	spin_walls.clear()
 	static_grid.clear()
 	frozen_walls.clear()
+	_original_materials.clear()
+	_original_meshes.clear()
 
 	wall_material = ShaderMaterial.new()
 	wall_material.shader = preload("res://wall_warp.gdshader")
@@ -390,7 +392,114 @@ func freeze_wall_at_pos(hit_pos: Vector3) -> bool:
 					break
 
 		if too_close:
-			return false
+	return false
+
+var _original_materials = {}
+var _original_meshes = {}
+var hidden_walls = {}
+var spiral_active = false
+var liquid_plane: MeshInstance3D = null
+var liquid_material: ShaderMaterial
+
+func set_spiral_level(active: bool, cam: Camera3D = null):
+	spiral_active = active
+	if active and spiral_material:
+		_apply_spiral_to_all()
+		if cam:
+			_hide_walls_in_front(cam)
+		_create_liquid_floor()
+	elif not active:
+		_restore_all_materials()
+		_show_all_hidden_walls()
+		_remove_liquid_floor()
+
+func _apply_spiral_to_all():
+	_original_materials.clear()
+	_original_meshes.clear()
+	_collect_and_override(self)
+
+func _collect_and_override(node: Node):
+	for child in node.get_children():
+		if child is MeshInstance3D and child.name != "LiquidFloor":
+			var id = child.get_instance_id()
+			_original_materials[id] = child.material_override
+			_original_meshes[id] = child.mesh
+
+			if child.mesh is BoxMesh:
+				var curved_mesh := (child.mesh as BoxMesh).duplicate() as BoxMesh
+				curved_mesh.subdivide_width = _spiral_subdivisions(curved_mesh.size.x)
+				curved_mesh.subdivide_height = _spiral_subdivisions(curved_mesh.size.y)
+				curved_mesh.subdivide_depth = _spiral_subdivisions(curved_mesh.size.z)
+				child.mesh = curved_mesh
+
+			child.material_override = spiral_material
+
+		_collect_and_override(child)
+
+func _spiral_subdivisions(length: float) -> int:
+	return clampi(int(ceil(length / 1.5)), 1, 96)
+
+func _restore_all_materials():
+	_restore_recursive(self)
+	_original_materials.clear()
+	_original_meshes.clear()
+
+func _restore_recursive(node: Node):
+	for child in node.get_children():
+		if child is MeshInstance3D and _original_materials.has(child.get_instance_id()):
+			var id = child.get_instance_id()
+			child.material_override = _original_materials[id]
+			if _original_meshes.has(id):
+				child.mesh = _original_meshes[id]
+		_restore_recursive(child)
+
+func _create_liquid_floor():
+	if liquid_plane:
+		return
+	var plane = MeshInstance3D.new()
+	plane.mesh = PlaneMesh.new()
+	plane.mesh.size = Vector2(120.0, 120.0)
+	plane.position = Vector3(40.0, -0.25, 40.0)
+	plane.name = "LiquidFloor"
+	liquid_material = ShaderMaterial.new()
+	liquid_material.shader = preload("res://liquid_floor.gdshader")
+	plane.material_override = liquid_material
+	add_child(plane)
+	liquid_plane = plane
+
+func _remove_liquid_floor():
+	if liquid_plane:
+		liquid_plane.queue_free()
+		liquid_plane = null
+		liquid_material = null
+
+func _hide_walls_in_front(cam: Camera3D):
+	_show_all_hidden_walls()
+	hidden_walls.clear()
+	var candidates = []
+	_collect_walls_in_front(self, cam, candidates)
+	candidates.sort_custom(func(a, b):
+		return a[1] < b[1]
+	)
+	if candidates.size() > 0:
+		var nearest = candidates[0][0]
+		nearest.visible = false
+		hidden_walls[nearest.get_instance_id()] = nearest
+
+func _collect_walls_in_front(node: Node, cam: Camera3D, candidates: Array):
+	for child in node.get_children():
+		if child is MeshInstance3D and child.name != "LiquidFloor":
+			var to_wall = (child.global_position - cam.global_position).normalized()
+			var alignment = to_wall.dot(-cam.global_basis.z.normalized())
+			var dist = child.global_position.distance_to(cam.global_position)
+			if alignment > 0.65:
+				candidates.append([child, dist])
+		_collect_walls_in_front(child, cam, candidates)
+
+func _show_all_hidden_walls():
+	for dw in hidden_walls.values():
+		dw.visible = true
+	hidden_walls.clear()
 
 		nearest_sw.frozen = true
 		nearest_sw.mesh.visible = false

@@ -13,7 +13,6 @@ var mouse_free = false
 const SPEED = 10.0
 const JUMP_VELOCITY = 10.0
 
-# Get the gravity from the project settings to be synced with RigidBody nodes.
 var gravity = 20.0
 
 
@@ -21,7 +20,6 @@ func _enter_tree():
 	set_multiplayer_authority(str(name).to_int())
 
 func _ready():
-	# Mirror player mesh (visible to all)
 	for child in find_children("*", "MeshInstance3D"):
 		var mat = StandardMaterial3D.new()
 		mat.albedo_color = Color(0.55, 0.55, 0.6)
@@ -30,11 +28,10 @@ func _ready():
 		child.material_override = mat
 
 	if not is_multiplayer_authority(): return
-	
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera.current = true
 
-	# Make pistol mirror-like
 	for child in $Camera3D/Pistol.find_children("*", "MeshInstance3D"):
 		var mat = StandardMaterial3D.new()
 		mat.albedo_color = Color(0, 0, 0)
@@ -42,20 +39,18 @@ func _ready():
 		mat.roughness = 1.0
 		mat.specular = 0.0
 		child.material_override = mat
-	
+
 
 func _unhandled_input(event):
 	if not is_multiplayer_authority(): return
-	
-	if mouse_free:
-		return
-	
+
+	if mouse_free: return
+
 	if event is InputEventMouseMotion:
 		rotate_y(-event.relative.x * .005)
 		camera.rotate_x(-event.relative.y * .005)
 		camera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)
-		#camera.fov=135
-	
+
 	if Input.is_action_just_pressed("shoot") \
 			and anim_player.current_animation != "shoot":
 		play_shoot_effects.rpc()
@@ -64,17 +59,19 @@ func _unhandled_input(event):
 			if hit_target.has_method("receive_damage"):
 				hit_target.receive_damage.rpc_id(hit_target.get_multiplayer_authority())
 			else:
-				get_parent().wall_gen.unfreeze_wall_at_pos(raycast.get_collision_point())
+				var hit_position: Vector3 = raycast.get_collision_point()
+				var deformer = get_parent().wall_gen.get_node_or_null("SpiralDeformer")
+				if deformer and deformer.call("is_active"):
+					hit_position = deformer.call("unwarp_position", hit_position)
+				get_parent().wall_gen.unfreeze_wall_at_pos(hit_position)
 
 func _physics_process(delta):
 	if not is_multiplayer_authority(): return
 	if mouse_free: return
 
-	# Add the gravity.
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	# Handle Jump.
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
