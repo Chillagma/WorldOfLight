@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://c8oqxmm2w2wvv"]
 
 [ext_resource type="PackedScene" uid="uid://c1j7an8woikyd" path="res://environment.tscn" id="1_iktak"]
+[ext_resource type="Script" uid="uid://cwrutle2hkqu6" path="res://main.gd" id="1_pkg7o"]
 [ext_resource type="Texture2D" uid="uid://8ka2ui7sq36p" path="res://addons/kenney_particle_pack/circle_05.png" id="3_ehmxv"]
 [ext_resource type="Texture2D" uid="uid://cgw1t125xqmrn" path="res://Dimension Engine(cept and Vision).png" id="4_036b0"]
 [ext_resource type="Shader" uid="uid://cyeai7vpkddqp" path="res://environment.gdshader" id="4_aqk2v"]
 [ext_resource type="Script" uid="uid://dqfuoq4e5i7wd" path="res://wall_generator.gd" id="5_wallgen"]
 [ext_resource type="Texture2D" uid="uid://cddtkk6aeva1c" path="res://menuscreen.png" id="7_menu_bg"]
-[ext_resource type="Script" uid="uid://c8oqxmm2w2wv2" path="res://main.gd" id="1_pkg7o"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_u5pdl"]
 sky_top_color = Color(0.04, 0.12, 0.45, 1)
