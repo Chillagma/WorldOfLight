@@ -9,9 +9,11 @@ extends Node
 var local_player: Node3D = null
 var pending_positions = {}
 var kaleidoscope_active = false
+var kaleidoscope_active_level = false
 var spiral_active = false
 var spiral_active_level = false
 var spiral_material: ShaderMaterial
+var kaleidoscope_level_material: ShaderMaterial
 @onready var kaleidoscope_layer = $KaleidoscopeLayer
 @onready var kaleidoscope_rect = $KaleidoscopeLayer/KaleidoscopeRect
 var kal_material: ShaderMaterial
@@ -24,14 +26,9 @@ const PORT = 9999
 var enet_peer = ENetMultiplayerPeer.new()
 
 # Camera-relative spiral variables
-var _spiral_phase := 0.0
-var _spiral_last_camera_position := Vector3.ZERO
 var _spiral_camera_initialized := false
-const SPIRAL_PHASE_PER_METER := 0.08
 
 func _ready():
-	if wall_gen and wall_gen.has_method("generate"):
-		wall_gen.generate()
 
 	kal_material = ShaderMaterial.new()
 	kal_material.shader = preload("res://kaleidoscope_camera.gdshader")
@@ -42,39 +39,45 @@ func _ready():
 	spiral_material.shader = preload("res://spiral_level.gdshader")
 	if wall_gen:
 		wall_gen.spiral_material = spiral_material
-		spiral_deformer = SpiralDeformerScript.new()
-		spiral_deformer.name = "SpiralDeformer"
-		wall_gen.add_child(spiral_deformer)
-		spiral_deformer.configure(wall_gen, spiral_material)
+
+	kaleidoscope_level_material = ShaderMaterial.new()
+	kaleidoscope_level_material.shader = preload("res://kaleidoscope_level.gdshader")
+	if wall_gen:
+		wall_gen.kaleidoscope_level_material = kaleidoscope_level_material
+
+	spiral_deformer = SpiralDeformerScript.new()
+	spiral_deformer.name = "SpiralDeformer"
+	wall_gen.add_child(spiral_deformer)
+	spiral_deformer.configure(wall_gen, spiral_material, $Camera3D)
 
 func _process(_delta):
 	var env = $WorldEnvironment.environment
 	if multiplayer.multiplayer_peer and multiplayer.multiplayer_peer.get_connection_status() == 2 and multiplayer.is_server() and local_player and wall_gen:
 		wall_gen.player_pos = Vector2(local_player.position.x, local_player.position.z)
 
+	if local_player and spiral_deformer:
+		spiral_deformer.set_player(local_player)
+
 	if spiral_active and kaleidoscope_rect.material == spin_material and local_player:
 		kaleidoscope_rect.material.set_shader_parameter("cam_angle", local_player.rotation.y)
 
-	if spiral_active_level and local_player and wall_gen and wall_gen.spiral_material:
-		var cam = local_player.get_node_or_null("Camera3D") as Camera3D
-		if cam:
-			var camera_forward: Vector3 = -cam.global_basis.z.normalized()
+	if spiral_active_level and local_player and wall_gen:
+		pass
 
-			if _spiral_camera_initialized:
-				var camera_movement: Vector3
-				camera_movement = cam.global_position - _spiral_last_camera_position
-				_spiral_phase += camera_movement.dot(camera_forward) * SPIRAL_PHASE_PER_METER
-			else:
-				_spiral_camera_initialized = true
+	if kaleidoscope_active_level and local_player and kaleidoscope_level_material:
+		kaleidoscope_level_material.set_shader_parameter("spiral_center", local_player.global_position)
 
-			_spiral_last_camera_position = cam.global_position
+	if kaleidoscope_active_level and local_player and wall_gen:
 
-			wall_gen.spiral_material.set_shader_parameter("spiral_center", Vector2(40.0, 40.0))
-			wall_gen.spiral_material.set_shader_parameter("spiral_strength", 0.10)
-			wall_gen.spiral_material.set_shader_parameter("spiral_phase", _spiral_phase)
-			wall_gen.spiral_material.set_shader_parameter("spiral_amount", 1.0)
+		var player_camera = local_player.get_node_or_null("Camera3D") as Camera3D
 
-			wall_gen._hide_walls_in_front(cam)
+		if player_camera:
+
+			wall_gen.update_kaleido_reflections(
+				local_player.global_position,
+				player_camera.global_position,
+				_delta
+			)
 
 	if local_player and wall_gen:
 		var lc = int(round(local_player.position.x / wall_gen.TILE_SIZE))
@@ -108,7 +111,9 @@ func _process(_delta):
 func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_2:
-			toggle_kaleidoscope()
+			toggle_kaleidoscope_level()
+		if event.keycode == KEY_4:
+			wall_gen.toggle_kaleido_all_directions()
 		if event.keycode == KEY_5:
 			toggle_spiral_level()
 		if event.keycode == KEY_3:
@@ -200,9 +205,12 @@ func _spawn_bot():
 	gun.mesh.size = Vector3(0.1, 0.1, 0.5)
 	gun.position = Vector3(0.55, 1.3, -0.35)
 	var gun_mat = StandardMaterial3D.new()
-	gun_mat.albedo_color = Color(0.08, 0.08, 0.08)
-	gun_mat.metallic = 1.0
-	gun_mat.roughness = 0.3
+	gun_mat.albedo_color = Color(0.85, 0.85, 0.9)
+	gun_mat.metallic = 0.0
+	gun_mat.roughness = 1.0
+	gun_mat.shading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED
+	gun_mat.emission_enabled = true
+	gun_mat.emission_albedo = Color(0.85, 0.85, 0.9)
 	gun.material_override = gun_mat
 	bot.add_child(gun)
 
@@ -252,8 +260,13 @@ func _on_server_disconnected():
 
 func toggle_kaleidoscope():
 	kaleidoscope_active = !kaleidoscope_active
+	spiral_active = false
+	spiral_active_level = false
+	if spiral_deformer:
+		spiral_deformer.set_active(false)
+	if wall_gen:
+		wall_gen.set_spiral_level(false, null)
 	if kaleidoscope_active:
-		spiral_active = false
 		kaleidoscope_rect.material = kal_material
 		$KaleidoscopeLayer.visible = true
 	else:
@@ -269,25 +282,47 @@ func toggle_spiral():
 		$KaleidoscopeLayer.visible = false
 
 func toggle_spiral_level():
-	spiral_active_level = !spiral_active_level
+	var active = not spiral_active_level
+	spiral_active_level = active
 	if wall_gen:
-		var cam = local_player.get_node_or_null("Camera3D") as Camera3D if local_player else null
+		var cam = local_player.get_node_or_null("Camera3D") as Camera3D
+		wall_gen.set_kaleidoscope_level(false)
+		wall_gen.set_spiral_level(active, cam)
+	if spiral_deformer:
+		spiral_deformer.set_active(active)
 
-		if spiral_active_level:
-			_spiral_phase = 0.0
-			_spiral_camera_initialized = cam != null
-			if cam and wall_gen.spiral_material:
-				_spiral_last_camera_position = cam.global_position
-				wall_gen.spiral_material.set_shader_parameter("spiral_center", Vector2(40.0, 40.0))
-				wall_gen.spiral_material.set_shader_parameter("spiral_strength", 0.10)
-				wall_gen.spiral_material.set_shader_parameter("spiral_phase", _spiral_phase)
-				wall_gen.spiral_material.set_shader_parameter("spiral_amount", 1.0)
-		else:
-			_spiral_camera_initialized = false
-			if wall_gen.spiral_material:
-				wall_gen.spiral_material.set_shader_parameter("spiral_amount", 0.0)
+func toggle_kaleidoscope_level():
 
-		wall_gen.set_spiral_level(spiral_active_level, cam)
+	if not is_instance_valid(local_player):
+		push_warning("Kaleidoscope: No local player found.")
+		return
+
+	kaleidoscope_active_level = not kaleidoscope_active_level
+
+	print("Kaleidoscope toggled: ", kaleidoscope_active_level)
+
+	kaleidoscope_active = false
+	spiral_active = false
+	spiral_active_level = false
+
+	if spiral_deformer:
+		spiral_deformer.set_active(false)
+
+	if wall_gen:
+
+		var cam = local_player.get_node_or_null("Camera3D") as Camera3D
+
+		wall_gen.set_spiral_level(false, cam)
+
+		wall_gen.set_kaleidoscope_level(
+			kaleidoscope_active_level,
+			local_player.global_position
+		)
+
+		print(
+			"GPU kaleidoscope sources: ",
+			wall_gen.kaleido_sources.size()
+		)
 
 func remove_player(peer_id):
 	var player = get_node_or_null(str(peer_id))

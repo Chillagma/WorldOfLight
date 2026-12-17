@@ -10,6 +10,8 @@ var local_player: Node3D = null
 var pending_positions = {}
 var kaleidoscope_active = false
 var spiral_active = false
+var kaleidoscope_active_level = false
+var spiral_active_level = false
 @onready var kaleidoscope_layer = $KaleidoscopeLayer
 @onready var kaleidoscope_rect = $KaleidoscopeLayer/KaleidoscopeRect
 var kal_material: ShaderMaterial
@@ -85,6 +87,8 @@ func _input(event):
 		if event.keycode == KEY_2:
 			toggle_kaleidoscope()
 		if event.keycode == KEY_3:
+			toggle_spiral()
+		if event.keycode == KEY_5:
 			toggle_spiral()
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT and local_player:
@@ -173,9 +177,12 @@ func _spawn_bot():
 	gun.mesh.size = Vector3(0.1, 0.1, 0.5)
 	gun.position = Vector3(0.55, 1.3, -0.35)
 	var gun_mat = StandardMaterial3D.new()
-	gun_mat.albedo_color = Color(0.08, 0.08, 0.08)
-	gun_mat.metallic = 1.0
-	gun_mat.roughness = 0.3
+	gun_mat.albedo_color = Color(0.85, 0.85, 0.9)
+	gun_mat.metallic = 0.0
+	gun_mat.roughness = 1.0
+	gun_mat.shading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED
+	gun_mat.emission_enabled = true
+	gun_mat.emission_albedo = Color(0.85, 0.85, 0.9)
 	gun.material_override = gun_mat
 	bot.add_child(gun)
 
@@ -225,8 +232,13 @@ func _on_server_disconnected():
 
 func toggle_kaleidoscope():
 	kaleidoscope_active = !kaleidoscope_active
+	spiral_active = false
+	spiral_active_level = false
+	if wall_gen:
+		var cam = local_player.get_node_or_null("Camera3D") as Camera3D
+		wall_gen.set_spiral_level(false, cam)
+		wall_gen.set_kaleidoscope_level(kaleidoscope_active)
 	if kaleidoscope_active:
-		spiral_active = false
 		kaleidoscope_rect.material = kal_material
 		$KaleidoscopeLayer.visible = true
 	else:
@@ -234,10 +246,15 @@ func toggle_kaleidoscope():
 
 func toggle_spiral():
 	spiral_active = !spiral_active
+	kaleidoscope_active = false
+	kaleidoscope_active_level = false
+	if wall_gen:
+		var cam = local_player.get_node_or_null("Camera3D") as Camera3D
+		#wall_gen.set_kaleidoscope_level(false)
+		#wall_gen.set_spiral_level(spiral_active, cam)
 	if spiral_active:
-		kaleidoscope_active = false
-		kaleidoscope_rect.material = spin_material
-		$KaleidoscopeLayer.visible = true
+		#kaleidoscope_rect.material = spin_material
+		$KaleidoscopeLayer.visible = false
 	else:
 		$KaleidoscopeLayer.visible = false
 
