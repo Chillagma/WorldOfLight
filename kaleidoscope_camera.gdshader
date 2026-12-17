@@ -7,7 +7,7 @@ void fragment() {
 	float angle = atan(uv.y, uv.x);
 	float radius = length(uv);
 
-	float segments = 2.0;
+	float segments = 6.0;
 	float slice = 3.14159 * 2.0 / segments;
 	float a = mod(angle, slice * 2.0);
 	if (a > slice) {
